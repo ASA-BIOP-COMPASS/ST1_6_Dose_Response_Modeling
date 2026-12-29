@@ -21,11 +21,11 @@ The full methodological overview is in [`docs/method_reference.md`](docs/method_
 
 ## One-step and two-step at a glance
 
-Doses are judged by the response at a target time point $t^*$, but the endpoint is usually measured at several visits.
+Doses are judged by the response at a target time point $t^{\ast}$, but the endpoint is usually measured at several visits.
 
 **One-step.** A longitudinal dose-response model describes the mean response as a joint function of dose and time, commonly in the separable form $\mu(d, t) = \alpha + g(d)\,h(t)$, and is fitted to all observations (Payne, Ray and Thomann, 2024). It borrows information across visits when its assumptions hold, but it assumes that every dose follows the same time course up to a scale factor.
 
-**Two-step.** Step 1 estimates the mean response at each dose at $t^*$, treating dose as a categorical factor (for example, in an MMRM), together with the covariance matrix of these estimates. Step 2 fits dose-response models to that summary alone (Rettiganti, 2025). For normal homoscedastic data, fitting the summary by generalized least squares gives the same estimate as maximum likelihood on individual-level data at $t^*$ (Pinheiro et al., 2014).
+**Two-step.** Step 1 estimates the mean response at each dose at $t^{\ast}$, treating dose as a categorical factor (for example, in an MMRM), together with the covariance matrix of these estimates. Step 2 fits dose-response models to that summary alone (Rettiganti, 2025). For normal homoscedastic data, fitting the summary by generalized least squares gives the same estimate as maximum likelihood on individual-level data at $t^{\ast}$ (Pinheiro et al., 2014).
 
 | | One-step | Two-step |
 |---|---|---|

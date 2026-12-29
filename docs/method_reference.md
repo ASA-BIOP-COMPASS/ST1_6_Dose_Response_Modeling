@@ -34,25 +34,25 @@ The true shape is unknown at the design stage, and models that fit the observed 
 
 ## Adding the time dimension
 
-Dose-ranging trials usually record the endpoint at several visits $t_1, \ldots, t_J$, while dose selection rests on the response at a target time point $t^*$, typically the end of treatment or a time point relevant for Phase 3.
+Dose-ranging trials usually record the endpoint at several visits $t_1, \ldots, t_J$, while dose selection rests on the response at a target time point $t^{\ast}$, typically the end of treatment or a time point relevant for Phase 3.
 
 ### One-step: longitudinal dose-response models
 
 A one-step model describes the mean response as a joint function of dose and time and fits it to all observations from all participants. A common structure is separable:
 
 $$
-\mu(d, t) = \alpha + g(d)\, h(t), \qquad h(t^*) = 1,
+\mu(d, t) = \alpha + g(d)\, h(t), \qquad h(t^{\ast}) = 1,
 $$
 
 where $g$ is one of the dose-response models above, so that $g(d)$ is the dose-response at the target time, and $h$ describes the time course, for example linear or an exponential approach to a plateau. Payne, Ray and Thomann (2024) proposed a class of such models for Bayesian model averaging over both dose-response and time-course shapes, including a time-course model for non-monotone profiles; these are implemented in `dreamer`. When doses are reached through preplanned titration, the time course also depends on the titration schedule, and Qu et al. (2019) proposed a parametric model for that setting.
 
-When the separable structure holds, a one-step model borrows information across visits and doses: participants who have not yet reached $t^*$ still inform $g$ through $h$. This is most valuable at interim analyses and whenever follow-up is incomplete. The cost is a stronger assumption. Separability implies that every dose follows the same time course up to a scale factor, and that the dose-response shape is the same at every visit. It fails, for example, when higher doses take longer to reach their plateau, and it can be checked by comparing the fitted trajectories with unstructured per-dose, per-visit means. The candidate set also grows, because every combination of a dose-response shape and a time-course shape is a separate model.
+When the separable structure holds, a one-step model borrows information across visits and doses: participants who have not yet reached $t^{\ast}$ still inform $g$ through $h$. This is most valuable at interim analyses and whenever follow-up is incomplete. The cost is a stronger assumption. Separability implies that every dose follows the same time course up to a scale factor, and that the dose-response shape is the same at every visit. It fails, for example, when higher doses take longer to reach their plateau, and it can be checked by comparing the fitted trajectories with unstructured per-dose, per-visit means. The candidate set also grows, because every combination of a dose-response shape and a time-course shape is a separate model.
 
 ### Two-step: per-dose estimates, then dose-response
 
 The two-step approach (Rettiganti, 2025) handles the two dimensions separately.
 
-**Step 1** fits a model with dose as a categorical factor, such as an MMRM with separate means for each dose and visit, and returns the per-dose mean responses at $t^*$, $\hat{\boldsymbol\mu} = (\hat\mu_1, \ldots, \hat\mu_K)'$ with placebo included, together with their covariance matrix $\hat{\mathbf S}$. The estimand (ICH E9(R1)), intercurrent events, covariates, and missing data are all handled here with standard methods.
+**Step 1** fits a model with dose as a categorical factor, such as an MMRM with separate means for each dose and visit, and returns the per-dose mean responses at $t^{\ast}$, $\hat{\boldsymbol\mu} = (\hat\mu_1, \ldots, \hat\mu_K)'$ with placebo included, together with their covariance matrix $\hat{\mathbf S}$. The estimand (ICH E9(R1)), intercurrent events, covariates, and missing data are all handled here with standard methods.
 
 **Step 2** fits the dose-response models to $(\hat{\boldsymbol\mu}, \hat{\mathbf S})$ alone, either by generalized least squares,
 
@@ -62,14 +62,14 @@ $$
 
 or by Bayesian methods using the same summary. Bayesian software that accepts summary data may use only the per-dose variances; when the off-diagonal elements of $\hat{\mathbf S}$ are not negligible, the analysis should state how they are handled. Any of the model-uncertainty strategies above applies unchanged, with candidate models compared by $\text{gAIC} = \hat\Psi(\hat{\boldsymbol\theta}) + 2\dim(\boldsymbol\theta)$ or by posterior model probabilities.
 
-Pinheiro et al. (2014) provide the theoretical basis for Step 2. If $\hat{\boldsymbol\mu}$ is asymptotically normal, the GLS estimator is consistent and asymptotically normal. For normal homoscedastic data it equals the maximum likelihood estimate of the same dose-response model fitted to individual-level data at $t^*$, and for generalized linear models the two have the same large-sample variance. This equivalence is with a dose-response fit at a single time point, not with a one-step longitudinal model. In small samples, asymptotic intervals for nonlinear models can under-cover, and a parametric bootstrap that resamples from $N(\hat{\boldsymbol\mu}, \hat{\mathbf S})$ and refits Step 2 is a practical alternative.
+Pinheiro et al. (2014) provide the theoretical basis for Step 2. If $\hat{\boldsymbol\mu}$ is asymptotically normal, the GLS estimator is consistent and asymptotically normal. For normal homoscedastic data it equals the maximum likelihood estimate of the same dose-response model fitted to individual-level data at $t^{\ast}$, and for generalized linear models the two have the same large-sample variance. This equivalence is with a dose-response fit at a single time point, not with a one-step longitudinal model. In small samples, asymptotic intervals for nonlinear models can under-cover, and a parametric bootstrap that resamples from $N(\hat{\boldsymbol\mu}, \hat{\mathbf S})$ and refits Step 2 is a practical alternative.
 
-The choice of Step 1 model depends on the endpoint and on where $t^*$ lies relative to the observed follow-up:
+The choice of Step 1 model depends on the endpoint and on where $t^{\ast}$ lies relative to the observed follow-up:
 
 | Situation | Step 1 approach | What to watch |
 |---|---|---|
 | Continuous endpoint that plateaus within follow-up | MMRM or ANCOVA at the target visit | Shared covariate effects correlate the per-dose estimates slightly; use the full $\hat{\mathbf S}$ |
-| $t^*$ beyond the observed follow-up | Parametric longitudinal model, predicting at $t^*$ | The extrapolation is a model assumption, and its uncertainty must enter $\hat{\mathbf S}$ |
+| $t^{\ast}$ beyond the observed follow-up | Parametric longitudinal model, predicting at $t^{\ast}$ | The extrapolation is a model assumption, and its uncertainty must enter $\hat{\mathbf S}$ |
 | Preplanned dose titration | Longitudinal model that encodes the titration schedule | Per-dose estimates are no longer close to independent |
 | Binary, count, or time-to-event endpoint | GLM or GLMM, negative binomial, or Cox model | Fit Step 2 on the link scale; a Cox model gives placebo-adjusted estimates |
 
@@ -79,7 +79,7 @@ With a Bayesian Step 1, the mean and covariance of the posterior draws take the 
 
 | | One-step | Two-step |
 |---|---|---|
-| Assumption about time | Dose and time modeled jointly, usually separable | None in Step 1 unless extrapolating; the dose-response is modeled at $t^*$ only |
+| Assumption about time | Dose and time modeled jointly, usually separable | None in Step 1 unless extrapolating; the dose-response is modeled at $t^{\ast}$ only |
 | Incomplete follow-up | Informs the dose-response through the time-course model | MMRM uses all visits through within-participant correlation, under its missing-data assumption |
 | Efficiency | Higher when the joint model is correct | Somewhat lower when the joint model is correct; more robust when it is not |
 | Estimand and intercurrent events | Must be built into the longitudinal model | Handled in Step 1 with standard methods |
@@ -95,7 +95,7 @@ How well the dose-response can be estimated is largely settled at the design sta
 - **Dose range and spacing.** The data support the curve only over the range studied. A wide range, from doses with little effect up to the expected plateau, with roughly log-spaced doses, helps distinguish candidate shapes and locate the target dose.
 - **Number of doses and allocation.** The EMA qualification opinion calls for at least four distinct doses, including placebo, for the modeling step (CHMP, 2014), and each candidate model needs fewer parameters than there are dose levels. Allocation can be optimized for a chosen criterion, such as the precision of the target-dose estimate (TD-optimality) or of the model parameters overall (D-optimality). Such designs are locally optimal: they depend on the guesstimated parameters and, taken literally, tend to concentrate participants on a few doses (for TD-optimality, placebo and doses near the expected target dose), which leaves little information for checking the model. In practice the criterion is averaged over the candidate models with prior weights, combined with other criteria, or constrained to a minimum allocation per arm, and the result is used as a guide rather than a recipe; `DoseFinding` provides functions for this.
 - **Sample size.** A common approach is to compute the power of the MCP step under each candidate shape and choose the sample size so that the smallest of these powers meets the target, which protects against not knowing the shape. Detecting a dose-response signal, however, usually requires considerably fewer participants than estimating the target dose precisely, so a trial sized for MCP power may still give a wide interval for the target dose. The final sample size therefore often reflects other considerations as well, such as the precision of effects at the doses likely to be carried forward, the probability of a correct dose-selection decision assessed by simulation, safety exposure, and dropout. All of these calculations depend on the assumed effect size and variability.
-- **Visit schedule and follow-up.** For longitudinal endpoints, the length of follow-up relative to $t^*$ determines whether extrapolation will be needed, and the visit schedule determines how well the time course, and for one-step models separability, can be assessed.
+- **Visit schedule and follow-up.** For longitudinal endpoints, the length of follow-up relative to $t^{\ast}$ determines whether extrapolation will be needed, and the visit schedule determines how well the time course, and for one-step models separability, can be assessed.
 
 ## From curve to dose decision
 
